@@ -52,6 +52,7 @@ One Komodo Core deploys Docker stacks to five hosts. Each host runs a Periphery 
 - [air-gap-the-keys](https://github.com/zacharyrichter/air-gap-the-keys): the management zone Core lives in.
 - [same-rules-every-zone](https://github.com/zacharyrichter/same-rules-every-zone): the firewall rules that decide who reaches Core and the agents.
 - [no-open-doors](https://github.com/zacharyrichter/no-open-doors): the internet-facing host, which runs one of the agents.
+- [diff-is-the-audit](https://github.com/zacharyrichter/diff-is-the-audit): the fleet standard for the agents, which this repo explains and checks.
 
 Everything here is sanitized: the domain is `example.net`, addresses are `10.0.x.x`, and hosts are named by role.
 
