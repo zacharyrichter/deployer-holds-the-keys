@@ -10,9 +10,9 @@
 | Monitoring host | `https://10.0.0.8:8120` | Same subnet as the management host, so no firewall between them |
 | Storage host | `https://10.0.2.120:8120` | The same rule, to the container's own address |
 
-Every agent has terminals off, TLS on and Core's public key pinned. Four also list the management host (`10.0.0.6`) as their only allowed address. The agent on the management host has no list, because nothing outside Docker can reach it. The agents that run as stacks are tagged so the automatic deploy never redeploys them.
+Every agent has terminals off, TLS on and Core's public key pinned. Each also has its own key pair, kept in a folder on its host and mounted into the container, so recreating the container doesn't change who the agent is. An agent enrolls itself the first time Core connects, and Core stores its public key. Four also list the management host (`10.0.0.6`) as their only allowed address. The agent on the management host has no list, because nothing outside Docker can reach it. The agents that run as stacks are tagged so the automatic deploy never redeploys them.
 
-Three locks sit between a stranger and an agent: the firewall rule, the agent's allowed address and the pinned key. A machine that gets past the first two still can't pass as Core without Core's private key.
+Three locks sit between a stranger and an agent: the firewall rule, the agent's allowed address and the pinned key. A machine that gets past the first two still can't pass as Core without Core's private key. The check runs both ways: Core rejects an agent whose key doesn't match the one it stored, so a replaced agent isn't trusted just because it answers at the right address.
 
 ## Why terminals off isn't the control
 
@@ -51,6 +51,7 @@ The local account exists for one reason. The identity provider runs on a host Co
 | Session-signing secret, single sign-on client secret | Core | Core's settings file in the same repo |
 | Core's private key | Proving Core's identity to agents | A keys folder, restored from backup on a rebuild |
 | Core's public key | Each agent, to pin it | Each agent's settings |
+| Each agent's private key | Proving the agent's identity to Core | The agent's keys folder on its host, and that host's backup. Core keeps only the public key |
 | Git account | Reading four stack repos, writing one | None |
 | Registry account | Pulling images | None |
 | Webhook secret | Checking pushes | Core's settings file, the configuration repo, each repo's webhook |

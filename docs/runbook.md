@@ -2,9 +2,9 @@
 
 ## Add an agent
 
-1. **Start the agent on the new host by hand**, with terminals off, TLS on, Core's public key pinned (the same value the other agents use) and the management host as its only allowed address. If it runs as a stack, tag it so the automatic deploy skips it.
+1. **Start the agent on the new host by hand**, with terminals off, TLS on, Core's public key pinned (the same value the other agents use), the management host as its only allowed address, and a keys folder on the host mounted into the container, so the agent's own key pair survives a recreate. If it runs as a stack, tag it so the automatic deploy skips it.
 2. **Add the host to the firewall alias** the agents' rule uses.
-3. **Add the server in Core**, at `https://<address>:8120`.
+3. **Add the server in Core**, at `https://<address>:8120`. The agent enrolls when Core first connects, and Core stores its public key.
 4. **Run [`check-agent.sh`](../files/check-agent.sh)** on the host. An agent that fails any line isn't done.
 
 ## Replace a secret
@@ -29,6 +29,10 @@ Use it when the identity provider is down. Sign in with the local account at the
 2. Recreate with `up -d`.
 3. Run [`check-core.sh`](../files/check-core.sh), and confirm you can still sign in.
 4. Commit the change to the private repo.
+
+## An agent's key changed
+
+A rebuilt host, or an agent recreated without its keys folder, comes back with a new key pair, and Core refuses it. Clear the public key stored on that server in Core; the new key is recorded when the agent reconnects. Do this only when you know why the key changed. An unexpected change is exactly what the check is there to catch.
 
 ## Retire an agent
 

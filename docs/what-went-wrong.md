@@ -1,6 +1,6 @@
 # What went wrong
 
-Three things I found when I looked at what was actually running.
+Four things: three I found when I looked at what was actually running, and one an upgrade found for me.
 
 ## Every container got every setting
 
@@ -17,3 +17,9 @@ I found it by reading the running container's environment, not a config file. I 
 ## An account nothing used
 
 The users list had a service account left over from setting up the update automation. Nothing in the setup referenced it. I found it by listing the users and asking what each one was for. I deleted it. The users page is in the by-hand checks, so a new account that appears without a reason is noticed.
+
+## An upgrade changed who the agents were
+
+After an upgrade, Core refused two of the agents: it couldn't validate their public keys. The new version expects each agent to generate its own key pair and keep it. The agents had nowhere persistent to keep one, and Core still held the key I had set by hand on each server.
+
+I gave every agent a keys folder on its host, mounted into the container, cleared the old key on each server in Core, and let Core record each agent's new key when it reconnected. Without the folder, every recreate would have produced a new identity, and keeping the agents connected would have meant re-trusting them each time. That habit is the one that would let a swapped agent through, so the key had to be something the agent keeps.
